@@ -1,6 +1,7 @@
 import streamlit as st
-import requests
 from PIL import Image
+from model import predict_image
+from model import predict_image, load_model
 
 st.set_page_config(
     page_title="LeafCare | Crop Disease Detector",
@@ -32,10 +33,10 @@ with st.sidebar:
     st.caption("SMART FARMING • SIMPLE INSIGHTS")
     st.markdown("---")
     st.markdown("### How it works")
-    st.markdown("1. Upload a tomato leaf photo\\n2. Send it to the prediction API\\n3. Review the model result")
+    st.markdown("1. Upload a tomato leaf photo\n2. The model analyzes the image\n3. Review the result")
     st.markdown("---")
     st.markdown("**Supported classes**")
-    st.markdown("- Early blight\\n- Late blight\\n- Healthy")
+    st.markdown("- Early blight\n- Late blight\n- Healthy")
     st.markdown("---")
     st.caption("Student project prototype • Not a substitute for expert agricultural advice")
 
@@ -46,13 +47,8 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-api_url = st.text_input(
-    "Prediction API endpoint",
-    value="http://127.0.0.1:8000/predict",
-    help="Keep this address unless your API is running on a different host or port."
-)
-
 left, right = st.columns([1.05, 0.95], gap="large")
+
 with left:
     st.markdown('<div class="panel">', unsafe_allow_html=True)
     st.subheader("📤 Upload a leaf image")
@@ -73,28 +69,17 @@ with right:
         st.markdown('<p class="muted">Upload an image, then click Predict disease.</p>', unsafe_allow_html=True)
     elif predict_clicked:
         try:
-            response = requests.post(
-                api_url.strip(),
-                files={"file": (uploaded.name, uploaded.getvalue(), uploaded.type or "image/jpeg")},
-                timeout=120,
-            )
-            response.raise_for_status()
-            result = response.json()
-            prediction = result.get("prediction", "Unknown")
-            confidence = float(result.get("confidence", 0))
+            with st.spinner("Analyzing leaf..."):
+                prediction, confidence = predict_image(image)
             st.success("Prediction completed")
             st.markdown(f"### 🌱 {prediction.replace('_', ' ')}")
             st.progress(max(0.0, min(1.0, confidence)))
             st.metric("Model confidence", f"{confidence:.1%}")
             st.caption("Confidence is the model's score, not a guarantee of correctness.")
-        except requests.exceptions.MissingSchema:
-            st.error("The API URL is empty or invalid. Enter http://127.0.0.1:8000/predict")
-        except requests.RequestException as exc:
-            st.error("Could not reach the prediction API.")
-            st.markdown("**Fix:** Start the API in another terminal using `uvicorn api:app --reload`.")
-            st.code(str(exc))
-        except (ValueError, KeyError) as exc:
-            st.error(f"The API returned an unexpected result: {exc}")
+        except FileNotFoundError as exc:
+            st.error(str(exc))
+        except Exception as exc:
+            st.error(f"Prediction failed: {exc}")
     else:
         st.markdown("### Ready when you are")
         st.markdown('<p class="muted">Your prediction and confidence score will be shown here.</p>', unsafe_allow_html=True)
