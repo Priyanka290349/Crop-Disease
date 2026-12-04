@@ -1,0 +1,8 @@
+streamlit
+fastapi
+uvicorn[standard]
+tensorflow
+pillow
+numpy
+requests
+python-multipart

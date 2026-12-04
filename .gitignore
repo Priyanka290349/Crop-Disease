@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+dataset/
+disease_model.keras
+class_names.txt
+.streamlit/secrets.toml
+.env

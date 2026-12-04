@@ -1,0 +1,23 @@
+CROP DISEASE DETECTOR - QUICK START (Windows)
+
+1. Open terminal in this project folder:
+   pip install -r requirements.txt
+
+2. Put images inside the 3 class folders in dataset:
+   dataset/Tomato___Early_blight/
+   dataset/Tomato___Late_blight/
+   dataset/Tomato___healthy/
+
+3. Train once:
+   python train.py
+
+4. Terminal 1 - start API:
+   uvicorn api:app --reload
+
+5. Terminal 2 - start website:
+   streamlit run app.py
+
+If the page says it cannot reach the API, keep the endpoint as:
+   http://127.0.0.1:8000/predict
+
+The API must be running in its own terminal while using the website.
