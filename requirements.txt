@@ -1,4 +1,4 @@
 streamlit
-tensorflow-cpu==2.XX.X
+tensorflow
 pillow
 numpy
